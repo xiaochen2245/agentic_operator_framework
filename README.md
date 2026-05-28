@@ -556,7 +556,7 @@ engine.record_experience(
 top = engine.retrieve_high_value_experiences("implementer", "phase_1", k=5, op_type="sger")
 ```
 
-**Wiki 持久化**：`record_experience` 会自动将 Q 值写入 vault 的 `wiki/syntheses/q-value-{experience_id}-{op_type}.md`
+**Wiki 持久化**：`record_experience` 会自动将经验写入 vault 的 `raw/09-archive/`，后续由知识库的 `/ingest` skill 整理到 wiki/ 结构中。
 
 ---
 

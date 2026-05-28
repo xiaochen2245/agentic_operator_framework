@@ -190,7 +190,10 @@ class ObsidianWikiAdapter:
         op_type: Optional[str] = None,
     ) -> str:
         """
-        写入 Q 值条目到 Wiki
+        写入 Q 值元数据到 Wiki（供后续 /ingest 整理使用）
+
+        注意：Q 值作为经验索引，写入 raw/ 供后续整理。
+        后续由知识库的 /ingest skill 整理到 wiki/ 各层。
 
         Args:
             agent_id: Agent ID
@@ -204,24 +207,28 @@ class ObsidianWikiAdapter:
         """
         from datetime import datetime
 
-        # 构建文件名（写入 sources 层作为摘要）
-        slug = f"q-value-{experience_id}-{op_type or 'general'}"
+        # 写入 raw/09-archive/（已归档的经验）
+        timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        slug = f"q-value-{experience_id}-{op_type or 'general'}-{timestamp}"
         slug = slug.replace("_", "-").replace(" ", "-")
-        file_path = self.wiki_path / "sources" / f"{slug}.md"
+        raw_path = self.vault_path / "raw" / "09-archive"
+        file_path = raw_path / f"{slug}.md"
 
         # 确保目录存在
         file_path.parent.mkdir(parents=True, exist_ok=True)
 
-        # 构建内容（作为摘要层）
+        # 构建内容（原始经验记录，供后续 /ingest 整理）
         content = f"""---
-title: "{experience_id}"
-type: source
-tags: [q-value, {agent_id}, {stage}, {op_type or 'general'}]
-sources: []
-last_updated: {datetime.now().strftime("%Y-%m-%d")}
+type: experience
+agent: {agent_id}
+stage: {stage}
+experience_id: {experience_id}
+op_type: {op_type or 'general'}
+q_value: {q_value:.4f}
+timestamp: {timestamp}
 ---
 
-# Q-Value: {experience_id}
+# Experience: {experience_id}
 
 ## 元信息
 
@@ -229,17 +236,19 @@ last_updated: {datetime.now().strftime("%Y-%m-%d")}
 |------|-----|
 | Agent | {agent_id} |
 | Stage | {stage} |
+| Experience | {experience_id} |
+| Q-Value | {q_value:.4f} |
 | Op-Type | {op_type or 'general'} |
+| 时间 | {timestamp} |
 
-## Q-Value
+## 经验内容
 
-**{q_value:.4f}**
+（此处由 Agent 填写具体的经验描述、成功/失败因素等）
 
-## 说明
+---
 
-此条目记录经验 **{experience_id}** 对 Agent **{agent_id}** 在阶段 **{stage}** 下的价值评估。
-
-由 Agentic Operator Framework 自动生成。
+**备注**：此文件由 Agentic Operator Framework 自动生成。
+后续通过知识库的 /ingest skill 整理到 wiki/ 结构中。
 """
 
         file_path.write_text(content, encoding="utf-8")

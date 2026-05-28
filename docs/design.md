@@ -187,7 +187,7 @@ config = get_config()
 
 ### 3.4 Q 值与 Wiki 联动
 
-`QValueEngine` 支持与 Obsidian Wiki 联动，实现 Q 值的持久化：
+`QValueEngine` 支持与 Obsidian Wiki 联动，实现经验的持久化：
 
 ```python
 from agentic_operator_framework.adapters import ObsidianWikiAdapter
@@ -197,7 +197,7 @@ from agentic_operator_framework.memory.q_value_engine import QValueEngine
 wiki = ObsidianWikiAdapter()
 q_engine = QValueEngine(wiki_adapter=wiki, sync_to_wiki=True)
 
-# 记录经验时自动写入 Wiki
+# 记录经验时自动写入 raw/（供后续 /ingest 整理）
 q_engine.record_experience(
     agent_id="implementer",
     stage="phase_1",
@@ -207,7 +207,9 @@ q_engine.record_experience(
 )
 ```
 
-**写入位置**：`wiki/syntheses/q-value-{experience_id}-{op_type}.md`
+**写入位置**：`raw/09-archive/q-value-{experience_id}-{op_type}-{timestamp}.md`
+
+**流程**：经验写入 raw/ → 后续执行 /ingest → 整理到 wiki/sources/、wiki/concepts/ 等
 
 ### 3.5 工作流 (`workflows/`)
 
