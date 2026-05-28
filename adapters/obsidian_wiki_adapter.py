@@ -204,45 +204,42 @@ class ObsidianWikiAdapter:
         """
         from datetime import datetime
 
-        # 构建文件名
+        # 构建文件名（写入 sources 层作为摘要）
         slug = f"q-value-{experience_id}-{op_type or 'general'}"
         slug = slug.replace("_", "-").replace(" ", "-")
-        file_path = self.wiki_path / "syntheses" / f"{slug}.md"
+        file_path = self.wiki_path / "sources" / f"{slug}.md"
 
         # 确保目录存在
         file_path.parent.mkdir(parents=True, exist_ok=True)
 
-        # 构建内容
+        # 构建内容（作为摘要层）
         content = f"""---
-title: "Q-Value: {experience_id}"
-type: synthesis
+title: "{experience_id}"
+type: source
 tags: [q-value, {agent_id}, {stage}, {op_type or 'general'}]
+sources: []
 last_updated: {datetime.now().strftime("%Y-%m-%d")}
 ---
 
-# Q-Value Entry
+# Q-Value: {experience_id}
 
-## 基本信息
+## 元信息
 
 | 字段 | 值 |
 |------|-----|
-| Agent | [[{agent_id}]] |
+| Agent | {agent_id} |
 | Stage | {stage} |
-| Experience | {experience_id} |
-| Q-Value | {q_value:.4f} |
-| Op-Type | {op_type or 'N/A'} |
+| Op-Type | {op_type or 'general'} |
 
-## 更新时间
+## Q-Value
 
-- {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+**{q_value:.4f}**
 
-## 关联连接
+## 说明
 
-- [[index]]
+此条目记录经验 **{experience_id}** 对 Agent **{agent_id}** 在阶段 **{stage}** 下的价值评估。
 
-## 备注
-
-此条目由 Agentic Operator Framework 自动生成。
+由 Agentic Operator Framework 自动生成。
 """
 
         file_path.write_text(content, encoding="utf-8")
