@@ -31,7 +31,7 @@ class QMatrix:
                 return self._matrix[agent_id][stage][generalized_key]
         return 0.0
 
-    def update(self, agent_id: str, stage: str, experience_id: str, reward: float, op_type: Optional[str] = None):
+    def update(self, agent_id: str, stage: str, experience_id: str, reward: float, op_type: Optional[str] = None) -> float:
         if agent_id not in self._matrix:
             self._matrix[agent_id] = {}
         if stage not in self._matrix[agent_id]:
@@ -42,6 +42,7 @@ class QMatrix:
 
         storage_key = f"{experience_id}_{op_type}" if op_type else experience_id
         self._matrix[agent_id][stage][storage_key] = new_q
+        return new_q
 
     def get_top_k(self, agent_id: str, stage: str, k: int = 5, op_type: Optional[str] = None) -> list[tuple[str, float]]:
         if agent_id not in self._matrix or stage not in self._matrix[agent_id]:

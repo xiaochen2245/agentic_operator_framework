@@ -183,9 +183,33 @@ config = get_config()
 |------|------|
 | `llm_wiki.py` | 内存版 Wiki 实现 |
 | `q_matrix.py` | Q 值矩阵 |
-| `q_value_engine.py` | Q 值计算引擎 |
+| `q_value_engine.py` | Q 值计算引擎（支持 Wiki 持久化） |
 
-### 3.4 工作流 (`workflows/`)
+### 3.4 Q 值与 Wiki 联动
+
+`QValueEngine` 支持与 Obsidian Wiki 联动，实现 Q 值的持久化：
+
+```python
+from agentic_operator_framework.adapters import ObsidianWikiAdapter
+from agentic_operator_framework.memory.q_value_engine import QValueEngine
+
+# 创建关联
+wiki = ObsidianWikiAdapter()
+q_engine = QValueEngine(wiki_adapter=wiki, sync_to_wiki=True)
+
+# 记录经验时自动写入 Wiki
+q_engine.record_experience(
+    agent_id="implementer",
+    stage="phase_1",
+    experience_id="tiling_optimization",
+    result={"success": True},
+    op_type="sger"
+)
+```
+
+**写入位置**：`wiki/syntheses/q-value-{experience_id}-{op_type}.md`
+
+### 3.5 工作流 (`workflows/`)
 
 | 文件 | 职责 |
 |------|------|

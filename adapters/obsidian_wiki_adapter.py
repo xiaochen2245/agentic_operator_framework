@@ -180,3 +180,85 @@ class ObsidianWikiAdapter:
     def get_index_summary(self) -> str:
         """获取 index.md 的摘要"""
         return self._read_file(self.index_path)[:1000] if self._read_file(self.index_path) else ""
+
+    def write_q_value_entry(
+        self,
+        agent_id: str,
+        stage: str,
+        experience_id: str,
+        q_value: float,
+        op_type: Optional[str] = None,
+    ) -> str:
+        """
+        写入 Q 值条目到 Wiki
+
+        Args:
+            agent_id: Agent ID
+            stage: 阶段
+            experience_id: 经验 ID
+            q_value: Q 值
+            op_type: 算子类型
+
+        Returns:
+            写入的文件路径
+        """
+        from datetime import datetime
+
+        # 构建文件名
+        slug = f"q-value-{experience_id}-{op_type or 'general'}"
+        slug = slug.replace("_", "-").replace(" ", "-")
+        file_path = self.wiki_path / "syntheses" / f"{slug}.md"
+
+        # 确保目录存在
+        file_path.parent.mkdir(parents=True, exist_ok=True)
+
+        # 构建内容
+        content = f"""---
+title: "Q-Value: {experience_id}"
+type: synthesis
+tags: [q-value, {agent_id}, {stage}, {op_type or 'general'}]
+last_updated: {datetime.now().strftime("%Y-%m-%d")}
+---
+
+# Q-Value Entry
+
+## 基本信息
+
+| 字段 | 值 |
+|------|-----|
+| Agent | [[{agent_id}]] |
+| Stage | {stage} |
+| Experience | {experience_id} |
+| Q-Value | {q_value:.4f} |
+| Op-Type | {op_type or 'N/A'} |
+
+## 更新时间
+
+- {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+
+## 关联连接
+
+- [[index]]
+
+## 备注
+
+此条目由 Agentic Operator Framework 自动生成。
+"""
+
+        file_path.write_text(content, encoding="utf-8")
+        return str(file_path.relative_to(self.vault_path))
+
+    def append_to_log(self, entry: str):
+        """
+        追加日志到 wiki/log.md
+
+        Args:
+            entry: 日志内容（不含时间戳前缀）
+        """
+        from datetime import datetime
+
+        log_path = self.wiki_path / "log.md"
+        timestamp = datetime.now().strftime("%Y-%m-%d")
+
+        log_entry = f"\n## [{timestamp}] {entry}"
+        log_path.write_text(log_entry + "\n", encoding="utf-8")

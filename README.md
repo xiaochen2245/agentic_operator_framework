@@ -531,13 +531,32 @@ wiki.update_q_value(entry_id, agent_stage, q_value)
 
 #### `QValueEngine`
 
-Q 值计算引擎。
+Q 值计算引擎，支持与 Obsidian Wiki 联动持久化。
 
 ```python
-engine = QValueEngine(learning_rate=0.1, discount_factor=0.9)
-engine.record_experience(agent_id, stage, experience_id, result, op_type)
-top_experiences = engine.retrieve_high_value_experiences(agent_id, stage, k, op_type)
+from agentic_operator_framework.adapters import ObsidianWikiAdapter
+from agentic_operator_framework.memory.q_value_engine import QValueEngine
+
+# 创建 Wiki 适配器
+wiki = ObsidianWikiAdapter()
+
+# 创建 Q 值引擎（关联 Wiki）
+engine = QValueEngine(wiki_adapter=wiki, sync_to_wiki=True)
+
+# 记录经验（自动持久化到 Wiki）
+engine.record_experience(
+    agent_id="implementer",
+    stage="phase_1",
+    experience_id="tiling_optimization",
+    result={"success": True},
+    op_type="sger"
+)
+
+# 检索高价值经验
+top = engine.retrieve_high_value_experiences("implementer", "phase_1", k=5, op_type="sger")
 ```
+
+**Wiki 持久化**：`record_experience` 会自动将 Q 值写入 vault 的 `wiki/syntheses/q-value-{experience_id}-{op_type}.md`
 
 ---
 
